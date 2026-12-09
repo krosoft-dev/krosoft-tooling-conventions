@@ -14,9 +14,11 @@ Ce qui est propre à un repo reste dans son propre `CLAUDE.md`.
 | `docs/common.md`         | Règles communes à tous les repos, quel que soit le langage (Renovate...) |
 | `docs/react.md`          | Frontends React sur `@krosoft/react`                                     |
 | `docs/react-supabase.md` | Complément de `react.md` pour les frontends adossés à Supabase           |
+| `docs/tools.md`          | `tools/` de tous les repos : pipelines `devops/` et scripts PowerShell   |
 | `docs/vue2.md`           | Frontends Vue 2.7 legacy en class components (Vuex, Vuetify 2)           |
 | `docs/dotnet.md`         | Socle des repos .NET (repo uniquement, hors package)                     |
 | `docs/dotnet-webapi.md`  | Complément de `dotnet.md` pour les APIs (repo uniquement, hors package)  |
+| `docs/dotnet-supabase.md`| Complément de `dotnet.md` pour les backends adossés à Supabase (repo uniquement, hors package) |
 
 ## Installation
 
@@ -53,14 +55,16 @@ Les mises à jour arrivent par Renovate, sans copie dans le repo.
 
 ## Repos .NET (sans `node_modules`)
 
-`docs/dotnet.md` et `docs/dotnet-webapi.md` ne sont pas publiés dans le package npm. Les copier, avec
-`docs/common.md`, depuis ce repo GitHub dans `docs/conventions/` de chaque repo .NET et les importer dans la
-section `## Conventions` du `CLAUDE.md` :
+`docs/dotnet.md`, `docs/dotnet-webapi.md` et `docs/dotnet-supabase.md` ne sont pas publiés dans le package npm.
+Les copier, avec `docs/common.md` et `docs/tools.md`, depuis ce repo GitHub dans `docs/conventions/` de chaque
+repo .NET et les importer dans la section `## Conventions` du `CLAUDE.md` :
 
 ```markdown
 @docs/conventions/common.md
+@docs/conventions/tools.md
 @docs/conventions/dotnet.md
 @docs/conventions/dotnet-webapi.md
+@docs/conventions/dotnet-supabase.md
 ```
 
 La copie se met à jour à la main depuis ce repo.

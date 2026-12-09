@@ -10,6 +10,26 @@
   avant de continuer.
 - Un fichier qui n'a plus aucune référence se supprime dans la foulée.
 
+## Arborescence
+Racine commune à tous les repos, quelle que soit la stack :
+```
+{repo}/
+├── src/                 # code de l'application
+├── tests/               # projets de tests (si la stack en a)
+├── samples/             # optionnel : programmes d'exemple ou de diagnostic, hors livraison
+├── files/               # optionnel : jeux de données de test ou d'exemple (payloads JSON, fichiers...)
+├── docs/                # cf. « Documentation »
+├── tools/               # cf. `tools.md`
+├── CLAUDE.md
+├── README.md            # optionnel : démarrage rapide
+├── renovate.json
+├── .gitattributes
+└── .gitignore
+```
+- Une collection Postman, si le repo en a une, vit à la racine : `{Projet}.postman_collection.json`, tenue à jour
+  avec les endpoints.
+- Les sorties locales (`TestResults/`, `temp/`, `publish/`, `debug.log`...) sont ignorées par git, jamais commitées.
+
 ## Packages Krosoft
 - Les applications consomment les versions **publiées** des packages Krosoft (npm, NuGet), jamais les sources
   locales : un fix dans un package n'a d'effet qu'après publication par la CI puis bump dans l'app.

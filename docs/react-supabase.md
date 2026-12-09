@@ -40,6 +40,9 @@ supabase/
 - Toute modification de schéma passe par une migration versionnée dans `supabase/migrations/`, jamais par le
   dashboard seul ; une migration publiée ne se modifie plus, on en ajoute une nouvelle.
 - Toute nouvelle table a RLS activé avec ses politiques dans la même migration.
+- Base partagée par plusieurs repos (fronts, backend) : un seul repo désigné écrit les migrations (indiqué dans
+  son `CLAUDE.md` et dans celui des autres). Les autres recopient l'historique tel quel pour rester alignés avec
+  la base distante, sans jamais créer de migration de leur côté.
 - Après une migration, régénérer `integrations/supabase/types.ts`.
 - Un traitement qui demande un secret ou un appel externe protégé va dans une edge function, appelée via
   `supabase.functions.invoke`.

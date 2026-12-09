@@ -109,6 +109,30 @@ internal class ArticleCreateProfile : Profile
   `MailRetentionSettingsValidateOptions`).
 - Consommées via `IOptions<AppSettings>` ; `IConfiguration` ne se lit que dans les extensions d'enregistrement (`Program.cs`, `Add{Module}()`), jamais dans un service ou un handler.
 
+## Arborescence .NET
+
+Complète l'arborescence de `common.md` :
+
+```
+{Projet}/
+├── {Projet}.slnx                    # solution au format slnx, dossiers /src/, /tests/, /samples/
+├── Directory.Build.props            # cf. ci-dessous
+├── NuGet.Config                     # sources NuGet (dont le flux Krosoft)
+├── src/
+│   ├── Directory.Build.props        # TargetFramework, InternalsVisibleTo vers {Projet}.Tests
+│   ├── {Projet}.Core/               # DbContext, entités, configurations EF Core, services partagés
+│   ├── {Projet}.Api/                # une ou plusieurs API ({Projet}.{Domaine}.Api)
+│   ├── {Projet}.Worker/             # jobs (Hangfire) et consumers, si besoin
+│   └── docker-compose/              # docker-compose.dcproj, .yml de base, override, un fichier par environnement
+├── tests/
+│   ├── Directory.Build.props        # usings MSTest / NFluent / Moq
+│   └── {Projet}.{Composant}.Tests/  # un projet de tests par projet de src
+└── samples/{Projet}.Samples.ConsoleApp/
+```
+
+- Fichiers d'environnement docker : `docker-compose.{environnement}.yml` (environnement en minuscules, même nom
+  que l'`appsettings.{Environnement}.json` et le fichier de variables de pipeline correspondants).
+
 ## Configuration projet
 
 `Directory.Build.props` : `ImplicitUsings`, `Nullable` et `TreatWarningsAsErrors` activés. Un warning se
