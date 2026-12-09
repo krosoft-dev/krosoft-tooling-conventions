@@ -20,6 +20,7 @@ Racine commune à tous les repos, quelle que soit la stack :
 ├── files/               # optionnel : jeux de données de test ou d'exemple (payloads JSON, fichiers...)
 ├── docs/                # cf. « Documentation »
 ├── tools/               # cf. `tools.md`
+├── .github/             # repos hébergés sur GitHub : workflows et CODEOWNERS, cf. `tools.md`
 ├── CLAUDE.md
 ├── README.md            # optionnel : démarrage rapide
 ├── renovate.json

@@ -1,11 +1,11 @@
-# Conventions `tools/` — pipelines et scripts
+# Conventions `tools/` et `.github/` — CI/CD et scripts
 
 > Outillage hors code applicatif, tous repos et toutes stacks.
 
 ```
 tools/
 ├── devops/
-│   ├── build-pipeline.yml           # .NET : build + tests à chaque push sur main
+│   ├── build-pipeline.yml           # repos Azure DevOps : build + tests à chaque push sur main (sur GitHub : `.github/workflows/build.yml`)
 │   ├── publish-pipeline.yml         # build des images et déploiement, environnements au choix
 │   └── vars/
 │       ├── vars.yml                 # variables communes à tous les environnements
@@ -14,9 +14,30 @@ tools/
 ```
 Un outil annexe qui a son propre code (petit serveur Node, agent...) va dans `tools/{nom-outil}/`, jamais dans `src/`.
 
-## Pipelines (`devops/`)
-- Azure DevOps. Les pipelines n'ont pas de logique propre : ils `extends` un template du repo d'infrastructure
-  partagé et ne passent que des paramètres (projets, images, environnements).
+## CI GitHub (`.github/`)
+Pour les repos hébergés sur GitHub (organisation `krosoft-dev`) :
+```
+.github/
+└── workflows/
+    ├── build.yml                    # build (+ lint, type-check, tests) sur push et PR vers main
+    └── publish.yml                  # packages uniquement : publication sur push vers main
+CODEOWNERS                           # packages uniquement : `* @krosoft-dev`
+```
+- Les workflows n'ont pas de logique propre : un seul job qui `uses` un workflow réutilisable de
+  `krosoft-dev/Krosoft.DevOps.GitHub` (`npm-build.yml`, `npm-publish.yml`...) `@main`, avec ses seuls paramètres
+  `with:` (`run-lint`, `run-type-check`, `run-tests`). Une étape commune à plusieurs repos va dans ce repo, pas en local.
+- `build.yml` est le contrôle des PR ; une option désactivée (`run-tests: false`...) reflète l'état réel du repo
+  (pas de tests, lint pas encore propre), pas un contournement.
+- Publication d'un package : `publish.yml` avec `permissions: id-token: write` (provenance npm), jamais de token
+  en dur.
+- Le déploiement d'une application reste dans `tools/devops/publish-pipeline.yml` (Azure DevOps) : GitHub fait
+  le build et la CI, Azure DevOps déploie. Ce pipeline exclut de son déclencheur ce qui ne se livre pas
+  (`**/*.md`, `docs/**`, `.github/**`, `.claude/**`, `tools/scripts/**`, `renovate.json`...).
+
+## Pipelines Azure DevOps (`devops/`)
+- Les pipelines n'ont pas de logique propre : ils `extends` un template partagé :
+  `Infrastructure.DevOps` (repos Azure DevOps) ou `krosoft-dev/Krosoft.DevOps.AzureDevOps` (repos GitHub, via
+  l'endpoint `github.com_krosoft-dev`), et ne passent que des paramètres (projets, images, environnements).
 - Nom : `{Projet} - Build|Publish - $(Date:yyyy.MM.dd).$(BuildID)`.
 - Variables chargées dans l'ordre : variables partagées du repo d'infra, puis `vars/vars.yml` du repo, puis
   `vars-{projet}-{environnement}.yml` par environnement déployé (`prefixEnvVariablesFile`).
