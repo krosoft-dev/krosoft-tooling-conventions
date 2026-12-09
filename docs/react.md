@@ -112,6 +112,32 @@ export function useArticle(articleId?: string) {
   les configs de dialog/actions prennent des clés, pas des chaînes traduites.
 - Toute clé ajoutée en `fr` l'est aussi en `en`.
 
+## Tests
+- Les tests ne vivent jamais dans `src/` : dossier `tests/` à la racine, une famille par sous-dossier, chacune
+  reproduisant l'arborescence de `src/` (le test de `src/lib/x.ts` est `tests/unit/lib/x.test.ts`).
+  ```
+  tests/
+  ├── core/      # socle propre à l'app : fabriques de données, setup (aucun test ici)
+  ├── unit/      # logique pure (helpers, schémas, règles métier), miroir de src/
+  ├── sql/       # fronts Supabase : RPC, triggers, RLS rejoués sur PGlite depuis supabase/migrations
+  └── render/    # composant rendu côté serveur (renderToReadableStream), vérification du HTML produit
+  ```
+- Le socle générique (rendu avec routeur mémoire + i18n, PGlite chargé depuis les migrations, faux client
+  HTTP/PostgREST) vient d'un package `@krosoft/*` dédié installé par npm en `devDependencies` ;
+  `tests/core/` ne garde que ce qui est propre à l'app. Jamais de helper recopié de test en test : un besoin
+  générique se propose dans le package.
+- Runner **Vitest** (`vitest run`), qui reprend la config et l'alias `@/` de `vite.config.ts` ; `describe` par
+  fonction ou composant, `it`, `expect`.
+- Intitulés en français métier : `it("refuse une campagne sans lien de désinscription")`.
+- Données de test via `tests/core/factories.ts`, identifiants lisibles (`11111111-1111-4111-8111-111111111111`).
+- Imports via l'alias `@/`, jamais de chemin relatif vers `src/` ; `tests` est inclus dans le `tsconfig.json`
+  pour que `typecheck` et ESLint le couvrent.
+- Scripts `package.json` : `test` (`vitest run`), `test:unit`, `test:sql`, `test:render`
+  (`vitest run tests/<famille>`).
+- Toute règle métier extraite a son test unitaire ; toute migration qui crée ou modifie une fonction SQL métier
+  a son test SQL.
+- La CI lance `npm run lint`, `npm run typecheck` et `npm test` sur chaque PR et refuse tout `*.test.*` sous `src/`.
+
 ## Packages @krosoft/*
 - `@krosoft/core` : helpers agnostiques (url/`buildUrl`,
   erreurs HTTP, dates, fichiers...) et types (`PaginationResult`, `SortOption`, `SelectOption`).
